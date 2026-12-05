@@ -196,3 +196,8 @@ keys my-key decrypt < ciphertext
 在同一用户和存储根目录下，`keep-key` 可供导出及 CLI 的 `encrypt`、`decrypt` 使用。加解密命令通过受保护的本地连接取得临时密钥，退出时清理。stdin 接入管道或重定向时自动禁用提示。缓存失效时，管道执行需要 `MASTER_PASSWORD`。终端仍可显式用 `--non-interactive` 禁用提示。
 
 升级后如仍在运行旧版代理，执行 `keys forget-key --all`，再用新版 `keys keep-key` 重新解锁所需密钥。
+
+
+### Service credential signing
+
+keys service-root <server-key> creates an encrypted service root. keys issue-token <server-key> <caller-key> <caller-app> <target-app> < root.txt derives a caller-specific encrypted credential. The server root is never sent to the caller.

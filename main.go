@@ -70,6 +70,13 @@ func main() {
 		}
 		return
 	}
+	if arg1 == "issue-token" || arg1 == "service-root" {
+		if err := handleServiceCredential(arg1, os.Args[2:]); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 
 	// 1. 特殊全局命令 (以 - 开头)
 	if strings.HasPrefix(arg1, "-") {
@@ -367,6 +374,9 @@ func printUsage() {
   任意命令 -h / --help      无需密钥和密码即可查询帮助
 
 管理密钥 (非交互):
+  keys service-root <服务密钥>  生成加密的 AccessTokenRoot
+  keys issue-token <服务密钥> <调用方密钥> <调用方> <目标服务> < root.txt
+                            从标准输入读取根密文，输出 Calls.Token 密文
   keys list                 列出所有密钥
   keys create <名>          创建新密钥
   keys remove <名>          删除密钥
@@ -546,7 +556,7 @@ func validateCLIArgs(args []string) error {
 		required = 2
 	case "export":
 		required = 3
-	case "keep-key", "forget-key", "__keys-agent":
+	case "keep-key", "forget-key", "__keys-agent", "service-root", "issue-token":
 		return nil
 	default:
 		if strings.HasPrefix(args[0], "-") {

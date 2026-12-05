@@ -6,11 +6,13 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 
 	"github.com/api-go/encoding"
 	"github.com/api-go/keys/internal/keyagent"
 	"github.com/api-go/keys/lib"
 	"github.com/api-go/safe"
+	"github.com/api-go/service/credential"
 	"golang.org/x/term"
 )
 
@@ -19,6 +21,54 @@ func readHidden(input *os.File, prompt string) ([]byte, error) {
 	data, err := term.ReadPassword(int(input.Fd()))
 	fmt.Fprintln(os.Stderr)
 	return data, err
+}
+
+func handleServiceCredential(command string, args []string) error {
+	if command == "service-root" && len(args) != 1 {
+		return errors.New("usage: keys service-root <server-key>")
+	}
+	if command == "issue-token" && len(args) != 4 {
+		return errors.New("usage: keys issue-token <server-key> <caller-key> <caller-app> <target-app> < root.txt")
+	}
+	sourceKey, err := unlockCipherKey(args[0])
+	if err != nil {
+		return err
+	}
+	defer sourceKey.Close()
+	source, err := sourceKey.NewSymmetric("aes-gcm")
+	if err != nil {
+		return err
+	}
+	defer source.Close()
+
+	var result string
+	if command == "service-root" {
+		result, err = credential.NewRoot(source)
+	} else {
+		root, readErr := io.ReadAll(io.LimitReader(os.Stdin, 4097))
+		if readErr != nil || len(root) > 4096 {
+			return errors.New("invalid service root input")
+		}
+		destination := source
+		if args[1] != args[0] {
+			callerKey, unlockErr := unlockCipherKey(args[1])
+			if unlockErr != nil {
+				return unlockErr
+			}
+			defer callerKey.Close()
+			destination, err = callerKey.NewSymmetric("aes-gcm")
+			if err != nil {
+				return err
+			}
+			defer destination.Close()
+		}
+		result, err = credential.Issue(source, destination, strings.TrimSpace(string(root)), args[2], args[3])
+	}
+	if err != nil {
+		return err
+	}
+	_, err = fmt.Fprintln(os.Stdout, result)
+	return err
 }
 
 func unlockCipherKey(name string) (*lib.KeySet, error) {
