@@ -1,5 +1,7 @@
 # Keys CLI
 
+服务框架依赖使用 Service v1.5.62。
+
 `@go/keys` 是一款基于 `@go/crypto` 和 `@go/safe` 构建的**现代化本地 KMS (Key Management System) 与密码管理器**。旨在提供极高安全标准的密钥全生命周期管理，并支持跨语言的安全代码集成。
 
 ## AES-GCM 新格式（推荐）

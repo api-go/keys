@@ -1,5 +1,7 @@
 # Keys CLI
 
+Keys uses Service v1.5.62.
+
 Local key and password management with obfuscated integration code exports.
 See [the CLI guide](README.md) for commands and usage.
 

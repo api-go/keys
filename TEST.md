@@ -1,5 +1,10 @@
 ## v1.5.14 发布验证（2026-11-23）
 
+## v1.5.16 发布验证（2026-12-15）
+
+- 使用已发布依赖，通过 `GOWORK=off go test -v ./...` 和 `GOWORK=off go test -bench=. ./...`。使用 `GOWORK=off go doc -all` 与源码核对 API。
+- Apple M3 Max 基准结果示例：`BenchmarkKeptExport-16 8582 134251 ns/op 5227 B/op 25 allocs/op`。
+
 - 集成测试验证默认 24 小时和显式 `--ttl 1d` 的到期时间、无代理时的空列表、到期后从列表消失，以及无需 `--non-interactive` 的管道往返。
 - 在模块目录使用发布依赖运行 `go install .`，用 PATH 上的已安装命令在隔离密钥库中验证保留、查询及管道加解密。
 
